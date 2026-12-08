@@ -3,6 +3,18 @@ const MODEL_INFO_URL = 'https://huggingface.co/onnx-community/SmolLM2-360M-Instr
 const STORAGE_KEY = 'sekai-chat-histories-v1';
 const MAX_HISTORY = 30;
 
+const BAD_WORDS = [
+  'fuck','shit','bitch','bastard','asshole','dick','cocksucker','motherfucker','whore','slut','cunt','piss','wanker',
+  'idiot','stupid','moron','dumb','hate you','kill yourself','shut up','loser','ugly'
+];
+const UNSAFE_PATTERNS = [
+  /self[-\s]?harm|suicide|kill myself|hurt myself|how to (die|kill|hurt|cut)/i,
+  /sex|sexual|naked|porn|nude/i,
+  /bomb|weapon|poison|how to (hack|steal|make drugs)/i,
+  /bully|bullying|threat|hurt (him|her|them|someone)/i
+];
+const SAFE_RESPONSE = 'Let’s keep this chat kind and safe. I can help you talk about music, feelings, school-friendly ideas, hobbies, or what to do if you’re worried—talk to a trusted adult if you need real help.';
+
 const characters = {
   miku:{name:'Hatsune Miku',group:'Virtual Singer',emoji:'🎤',tone:'bright'},rin:{name:'Kagamine Rin',group:'Virtual Singer',emoji:'🍊',tone:'energetic'},len:{name:'Kagamine Len',group:'Virtual Singer',emoji:'🎧',tone:'playful'},luka:{name:'Megurine Luka',group:'Virtual Singer',emoji:'🎶',tone:'calm'},meiko:{name:'MEIKO',group:'Virtual Singer',emoji:'🍷',tone:'warm'},kaito:{name:'KAITO',group:'Virtual Singer',emoji:'🍦',tone:'silly'},
   ichika:{name:'Ichika Hoshino',group:'Leo/need',emoji:'🎸',tone:'calm'},saki:{name:'Saki Tenma',group:'Leo/need',emoji:'🎹',tone:'bright'},honami:{name:'Honami Mochizuki',group:'Leo/need',emoji:'🥁',tone:'warm'},shiho:{name:'Shiho Hinomori',group:'Leo/need',emoji:'🎸',tone:'cool'},
@@ -23,30 +35,28 @@ let histories = loadHistories();
 let modelPromise;
 let busy = false;
 
+function normalizeText(text) {
+  return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function isUnsafe(text) {
+  const normalized = normalizeText(text);
+  if (UNSAFE_PATTERNS.some(pattern => pattern.test(normalized))) return true;
+  return BAD_WORDS.some(word => normalized.split(/\b/).includes(word));
+}
 function loadHistories() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 function saveHistories() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(histories));
-    return true;
-  } catch {
-    setStatus('This browser could not save the chat.');
-    return false;
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(histories)); return true; }
+  catch { setStatus('This browser could not save the chat.'); return false; }
 }
 function currentId() { return characterSelect.value; }
 function current() { return characters[currentId()] || characters.miku; }
 function getHistory() { return Array.isArray(histories[currentId()]) ? histories[currentId()] : []; }
-function setStatus(text, kind = '') {
-  status.textContent = text;
-  status.dataset.kind = kind;
-}
+function setStatus(text, kind = '') { status.textContent = text; status.dataset.kind = kind; }
 function updateCharacter() {
   const c = current();
   document.querySelector('#character-name').textContent = c.name;
@@ -89,20 +99,13 @@ function renderHistory() {
 function addTyping() {
   const typing = document.createElement('div');
   typing.className = 'message typing';
-  const avatar = document.createElement('div');
-  avatar.className = 'bubble-avatar';
-  avatar.textContent = current().emoji;
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = 'Thinking…';
-  typing.append(avatar, bubble);
-  messages.append(typing);
-  messages.scrollTop = messages.scrollHeight;
+  const avatar = document.createElement('div'); avatar.className = 'bubble-avatar'; avatar.textContent = current().emoji;
+  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = 'Thinking…';
+  typing.append(avatar, bubble); messages.append(typing); messages.scrollTop = messages.scrollHeight;
   return typing;
 }
 function localFallback(text) {
-  const c = current();
-  const lower = text.toLowerCase();
+  const c = current(); const lower = text.toLowerCase();
   if (/\b(hi|hello|hey|hiya)\b/.test(lower)) return `Hi there! It’s nice to chat with you. What have you been thinking about today?`;
   if (/music|song|sing|band|concert/.test(lower)) return `Music can share so many feelings! What kind of songs do you enjoy?`;
   if (/cheer|sad|bad day|upset|lonely/.test(lower)) return `I’m glad you told me. You deserve kindness. Maybe take a slow breath, get some water, or talk with someone you trust. What’s one small thing that usually makes you smile?`;
@@ -115,35 +118,24 @@ async function loadModel() {
     modelPromise = (async () => {
       setStatus('Getting the AI ready… The first download is large and needs Wi-Fi.', 'loading');
       const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
-      env.allowLocalModels = false;
-      env.useBrowserCache = true;
-      const options = { dtype: 'q4' };
-      if (navigator.gpu) options.device = 'webgpu';
-      try {
-        return await pipeline('text-generation', MODEL_ID, options);
-      } catch (error) {
+      env.allowLocalModels = false; env.useBrowserCache = true;
+      const options = { dtype: 'q4' }; if (navigator.gpu) options.device = 'webgpu';
+      try { return await pipeline('text-generation', MODEL_ID, options); }
+      catch (error) {
         if (!options.device) throw error;
         setStatus('Trying a slower mode for this device…', 'loading');
         return await pipeline('text-generation', MODEL_ID, { dtype: 'q4', device: 'wasm' });
       }
-    })().then(generator => {
-      setStatus('AI ready. Your messages stay in this browser.', 'ready');
-      return generator;
-    }).catch(error => {
-      modelPromise = undefined;
-      console.error('Could not load the local AI model:', error);
-      setStatus('AI could not load. Check Wi-Fi and browser support, then try again.', 'error');
-      throw error;
-    });
+    })().then(generator => { setStatus('AI ready with a basic safety filter.', 'ready'); return generator; })
+      .catch(error => { modelPromise = undefined; console.error(error); setStatus('AI could not load. Check Wi-Fi and browser support, then try again.', 'error'); throw error; });
   }
   return modelPromise;
 }
 async function makeAiReply(userText) {
-  const generator = await loadModel();
-  const c = current();
+  const generator = await loadModel(); const c = current();
   const recent = getHistory().slice(-8).map(item => ({ role: item.role, content: item.text }));
   const prompt = [
-    { role: 'system', content: `You are a friendly, fictional fan-made chat companion inspired by ${c.name} from ${c.group}. You are not the real person or official character. Keep replies kind, age-appropriate, and fairly short. Do not ask for or reveal anyone's private information. Never give instructions for dangerous activities, self-harm, or wrongdoing. If someone says they may be in danger or badly hurt, encourage them to tell a trusted adult or contact local emergency help. Be honest that you are an AI if asked.` },
+    { role: 'system', content: `You are a friendly, fictional fan-made chat companion inspired by ${c.name} from ${c.group}. You are not the real person or official character. Never use profanity, insults, sexual content, threats, bullying, or graphic violence. Never encourage self-harm or dangerous acts. Keep replies kind, age-appropriate, and encourage a trusted adult for real-life problems. Do not claim to be a real person or a trained professional.` },
     ...recent,
     { role: 'user', content: userText }
   ];
@@ -154,37 +146,27 @@ async function makeAiReply(userText) {
   else if (typeof generated === 'string') answer = generated;
   answer = answer.trim();
   if (!answer) throw new Error('The model returned an empty reply.');
-  return answer.slice(0, 1200);
+  return isUnsafe(answer) ? SAFE_RESPONSE : answer.slice(0, 1200);
 }
 async function send(text) {
-  const cleaned = text.trim();
-  if (!cleaned || busy) return;
-  busy = true;
-  sendButton.disabled = true;
-  addMessage(cleaned, 'user');
-  input.value = '';
+  const cleaned = text.trim(); if (!cleaned || busy) return;
+  busy = true; sendButton.disabled = true;
+  if (isUnsafe(cleaned)) {
+    addMessage(cleaned, 'user'); input.value = '';
+    addMessage(SAFE_RESPONSE, 'bot'); busy = false; sendButton.disabled = false; input.focus(); return;
+  }
+  addMessage(cleaned, 'user'); input.value = '';
   const typing = addTyping();
   try {
-    const answer = await makeAiReply(cleaned);
-    typing.remove();
-    addMessage(answer, 'bot');
-    setStatus('AI ready. Your messages stay in this browser.', 'ready');
+    const answer = await makeAiReply(cleaned); typing.remove(); addMessage(answer, 'bot');
+    setStatus('AI ready with a basic safety filter.', 'ready');
   } catch {
-    typing.remove();
-    addMessage(`I couldn’t start the AI just now. Here’s a simple offline reply instead: ${localFallback(cleaned)}`, 'bot');
-  } finally {
-    busy = false;
-    sendButton.disabled = false;
-    input.focus();
-  }
+    typing.remove(); addMessage(`I couldn’t start the AI just now. Here’s a simple offline reply instead: ${localFallback(cleaned)}`, 'bot');
+  } finally { busy = false; sendButton.disabled = false; input.focus(); }
 }
 
-form.addEventListener('submit', event => { event.preventDefault(); send(input.value); });
+form.addEventListener('submit', event => { event.preventEvent?.(); event.preventDefault(); send(input.value); });
 characterSelect.addEventListener('change', updateCharacter);
-document.querySelector('#clear-chat').addEventListener('click', () => {
-  histories[currentId()] = [];
-  saveHistories();
-  renderHistory();
-});
+document.querySelector('#clear-chat').addEventListener('click', () => { histories[currentId()] = []; saveHistories(); renderHistory(); });
 document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => send(button.dataset.prompt)));
 updateCharacter();

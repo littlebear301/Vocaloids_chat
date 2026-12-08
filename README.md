@@ -2,26 +2,22 @@
 
 A small fan-made Vocaloid and Project SEKAI character chat. It uses SmolLM2-360M-Instruct, an openly licensed model, directly in the browser through Transformers.js. No API key or AI server is used.
 
+## Safety filter
+
+A basic filter now checks both the user's message and the AI's reply. It blocks many obvious profanity, bullying, sexual, violent, weapon, and self-harm phrases and replaces unsafe output with a kind, non-graphic response.
+
+This filter is **not a guarantee**: spelling tricks, euphemisms, new phrases, and language variations can bypass it. AI can still make mistakes. Use the app with a trusted adult nearby, do not share private information, and stop if a reply worries you.
+
 ## Try it
 
-Open this project from a web server (for example, GitHub Pages) in a modern browser. Because it uses JavaScript modules, opening the file directly with `file://` may not work. The first AI use needs Wi-Fi to download the model files; this can be a large download. After the model is cached, replies are generated on the device. AI support and speed depend on the browser and device. An older or low-memory iPad may not be able to run it.
+Open this project from a web server (for example, GitHub Pages) in a modern browser. Because it uses JavaScript modules, opening the file directly with `file://` may not work. The first AI use needs a Wi-Fi connection to download model files. Later uses may use browser cache.
 
-## Privacy and safety
+## Privacy
 
-The app does not send chat messages to an AI service: generation happens in the browser. The model files are downloaded from Hugging Face when needed. Chat history is stored in this browser's local storage, separately for each character; **New chat** erases the selected character's saved history. Anyone who can use this browser profile may be able to see that local history. Don't enter your name, address, school, passwords, or other private details.
+The app does not send chat messages to an AI service: generation happens in the browser. Model files are downloaded from Hugging Face when needed. Chat history is stored in this browser's local storage and can be cleared with **New chat**.
 
-AI rules are not a guarantee of safety or correctness. This app is not a trusted adult, therapist, or emergency service. If a conversation worries you, stop and tell a trusted adult. The app is a fan project and the character portrayals are unofficial.
+AI rules are not a guarantee of safety or correctness. This app is not a trusted adult, therapist, or emergency service. If a conversation worries you, stop and tell a trusted adult.
 
 ## About the model and copyright
 
-The app uses the `onnx-community/SmolLM2-360M-Instruct` model. SmolLM2 is released under the Apache-2.0 license, a permissive open-source license; it is **not** accurate to say the model is “copyright-free”—software and model files can still have copyright and license terms. See the [model card and license](https://huggingface.co/onnx-community/SmolLM2-360M-Instruct) and [Transformers.js](https://huggingface.co/docs/transformers.js). This is a general-purpose model, not a model specially trained on these characters.
-
-## Files
-
-- `index.html` — page structure and character list
-- `styles.css` — colors and layout
-- `app.js` — browser AI, chat history, and local fallback replies
-
-## License
-
-This app's source code is available under the repository's MIT license. The AI model and its dependencies have their own licenses; see their respective project pages.
+The app uses `onnx-community/SmolLM2-360M-Instruct`. Apache-2.0 is a permissive open-source license, but that does not mean training data or every generated phrase is necessarily copyright-free. The app's source code is MIT-licensed.
