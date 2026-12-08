@@ -1,51 +1,58 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#7664e8">
-  <title>Sekai Chat — a fan-made chat demo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Singer Chat</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" type="module"></script>
 </head>
 <body>
   <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Sekai Chat home"><span class="brand-mark">✦</span> sekai chat</a>
-      <span class="demo-tag"><span></span> Private AI demo</span>
-    </header>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">♪</span><div><strong>Vocaloid Chat</strong><small>Fan-made hangout</small></div></div>
+      <label for="character" class="character-label">Choose a friend</label>
+      <select id="character">
+        <optgroup label="Virtual Singers">
+          <option value="miku">Hatsune Miku 🎤</option><option value="rin">Kagamine Rin 🍊</option><option value="len">Kagamine Len 🎧</option><option value="luka">Megurine Luka 🎶</option><option value="meiko">MEIKO 🍷</option><option value="kaito">KAITO 🍦</option>
+          <option value="rei">Adachi Rei ⚡</option><option value="teto">Kasane Teto 🥨</option><option value="neru">Akita Neru 🍋</option>
+        </optgroup>
+        <optgroup label="Leo/need"><option value="ichika">Ichika Hoshino 🎸</option><option value="saki">Saki Tenma 🎹</option><option value="honami">Honami Mochizuki 🥁</option><option value="shiho">Shiho Hinomori 🎸</option></optgroup>
+        <optgroup label="MORE MORE JUMP!"><option value="minori">Minori Hanasato 🌟</option><option value="haruka">Haruka Kiritani 🐧</option><option value="airi">Airi Momoi 🍑</option><option value="shizuku">Shizuku Hinomori 💠</option></optgroup>
+        <optgroup label="Vivid BAD SQUAD"><option value="kohane">Kohane Azusawa 🐹</option><option value="an">An Shiraishi 🎤</option><option value="akito">Akito Shinonome 🥞</option><option value="toya">Toya Aoyagi 🎹</option></optgroup>
+        <optgroup label="Wonderlands×Showtime"><option value="tsukasa">Tsukasa Tenma ⭐</option><option value="emu">Emu Otori 🌈</option><option value="nene">Nene Kusanagi 🎮</option><option value="rui">Rui Kamishiro 🧪</option></optgroup>
+        <optgroup label="Nightcord at 25:00"><option value="kanade">Kanade Yoisaki 🎧</option><option value="mafuyu">Mafuyu Asahina ❄️</option><option value="ena">Ena Shinonome 🎨</option><option value="mizuki">Mizuki Akiyama 🎀</option></optgroup>
+      </select>
+      <button id="clear-chat" class="clear-button">＋ New chat</button>
+      <div class="sidebar-note">Made with care ✨<br>Adult guidance recommended</div>
+    </aside>
 
-    <section class="layout" aria-label="Character chat">
-      <aside class="sidebar">
-        <p class="eyebrow">YOUR SEKAI</p>
-        <h1>Who do you want to talk to?</h1>
-        <p class="intro">Pick a character and start a friendly fan-made chat.</p>
-        <label class="select-label" for="character">Choose a character</label>
-        <select id="character" aria-label="Choose a character">
-          <optgroup label="Virtual Singers">
-            <option value="miku">Hatsune Miku</option><option value="rin">Kagamine Rin</option><option value="len">Kagamine Len</option><option value="luka">Megurine Luka</option><option value="meiko">MEIKO</option><option value="kaito">KAITO</option>
-          </optgroup>
-          <optgroup label="Leo/need"><option value="ichika">Ichika Hoshino</option><option value="saki">Saki Tenma</option><option value="honami">Honami Mochizuki</option><option value="shiho">Shiho Hinomori</option></optgroup>
-          <optgroup label="MORE MORE JUMP!"><option value="minori">Minori Hanasato</option><option value="haruka">Haruka Kiritani</option><option value="airi">Airi Momoi</option><option value="shizuku">Shizuku Hinomori</option></optgroup>
-          <optgroup label="Vivid BAD SQUAD"><option value="kohane">Kohane Azusawa</option><option value="an">An Shiraishi</option><option value="akito">Akito Shinonome</option><option value="toya">Toya Aoyagi</option></optgroup>
-          <optgroup label="Wonderlands×Showtime"><option value="tsukasa">Tsukasa Tenma</option><option value="emu">Emu Otori</option><option value="nene">Nene Kusanagi</option><option value="rui">Rui Kamishiro</option></optgroup>
-          <optgroup label="Nightcord at 25:00"><option value="kanade">Kanade Yoisaki</option><option value="mafuyu">Mafuyu Asahina</option><option value="ena">Ena Shinonome</option><option value="mizuki">Mizuki Akiyama</option></optgroup>
-        </select>
-        <div class="character-card" id="character-card" aria-live="polite"><div class="avatar" id="avatar">🎤</div><div><strong id="character-name">Hatsune Miku</strong><span id="character-group">Virtual Singer</span></div></div>
-        <div class="privacy-note"><span aria-hidden="true">🔒</span><p>Your messages are processed on this device after the AI downloads. Chat history is saved in this browser. Don’t share your real name, address, school, or other private info.</p></div>
-      </aside>
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div id="avatar" class="avatar">🎤</div>
+        <div><h1 id="chat-title">Chat with Miku</h1><p id="character-name">Hatsune Miku</p><span id="character-group">Virtual Singer</span></div>
+        <div class="online-dot" title="Ready when connected"></div>
+      </header>
+      <div id="model-status" class="model-status" data-kind="">Start by choosing a message!</div>
 
-      <section class="chat-panel" aria-label="Chat messages">
-        <div class="chat-heading"><div><p class="eyebrow">A LITTLE CHAT</p><h2 id="chat-title">Chat with Miku</h2></div><button id="clear-chat" class="clear-button" type="button">New chat</button></div>
-        <p id="model-status" class="model-status" role="status" aria-live="polite">AI loads when you send your first message. Wi-Fi is needed for the first download.</p>
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions">
-          <div class="welcome-card" id="welcome-card"><div class="welcome-star">✦</div><h3>A new SEKAI adventure!</h3><p>Say hello, talk about music, or tell your character what kind of song you like.</p><div class="suggestions"><button type="button" data-prompt="Hi! What music do you like?">Ask about music</button><button type="button" data-prompt="Can you cheer me up?">Ask for encouragement</button></div></div>
-        </div>
-        <form id="chat-form" class="composer"><label class="sr-only" for="message-input">Your message</label><input id="message-input" maxlength="300" autocomplete="off" placeholder="Write a message…" required><button type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button></form>
-        <p class="demo-disclaimer">Fan-made AI roleplay, not official dialogue. AI can make mistakes and its safety rules are not perfect. Tell a trusted adult if something worries you.</p>
-      </section>
+      <div id="messages" class="messages">
+        <article id="welcome-card" class="welcome-card">
+          <div class="welcome-sparkles">✦　♪　✦</div>
+          <h2>Make today a little brighter!</h2>
+          <p>Say hi, share a song idea, or ask for help choosing something fun.</p>
+          <div class="prompt-grid">
+            <button data-prompt="Hi! How are you today?">👋 Say hello</button>
+            <button data-prompt="Let’s talk about music!">🎵 Talk music</button>
+            <button data-prompt="Give me a cheerful idea for today">🌈 Cheer me up</button>
+          </div>
+        </article>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <input id="message-input" type="text" maxlength="800" autocomplete="off" placeholder="Type something friendly…" aria-label="Chat message">
+        <button type="submit" aria-label="Send message">➤</button>
+      </form>
     </section>
-    <footer>Made for fun by a fan <span aria-hidden="true">✦</span></footer>
   </main>
+  <script src="app.js"></script>
 </body>
 </html>
