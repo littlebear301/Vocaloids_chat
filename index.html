@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7664e8">
+  <title>Sekai Chat — a fan-made chat demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Sekai Chat home"><span class="brand-mark">✦</span> sekai chat</a>
+      <span class="demo-tag"><span></span> Demo mode</span>
+    </header>
+
+    <section class="layout" aria-label="Character chat">
+      <aside class="sidebar">
+        <p class="eyebrow">YOUR SEKAI</p>
+        <h1>Who do you want to talk to?</h1>
+        <p class="intro">Pick a character and start a friendly fan-made chat.</p>
+        <label class="select-label" for="character">Choose a character</label>
+        <select id="character" aria-label="Choose a character">
+          <optgroup label="Virtual Singers">
+            <option value="miku">Hatsune Miku</option>
+            <option value="rin">Kagamine Rin</option>
+            <option value="len">Kagamine Len</option>
+            <option value="luka">Megurine Luka</option>
+            <option value="meiko">MEIKO</option>
+            <option value="kaito">KAITO</option>
+          </optgroup>
+          <optgroup label="Leo/need">
+            <option value="ichika">Ichika Hoshino</option><option value="saki">Saki Tenma</option><option value="honami">Honami Mochizuki</option><option value="shiho">Shiho Hinomori</option>
+          </optgroup>
+          <optgroup label="MORE MORE JUMP!">
+            <option value="minori">Minori Hanasato</option><option value="haruka">Haruka Kiritani</option><option value="airi">Airi Momoi</option><option value="shizuku">Shizuku Hinomori</option>
+          </optgroup>
+          <optgroup label="Vivid BAD SQUAD">
+            <option value="kohane">Kohane Azusawa</option><option value="an">An Shiraishi</option><option value="akito">Akito Shinonome</option><option value="toya">Toya Aoyagi</option>
+          </optgroup>
+          <optgroup label="Wonderlands×Showtime">
+            <option value="tsukasa">Tsukasa Tenma</option><option value="emu">Emu Otori</option><option value="nene">Nene Kusanagi</option><option value="rui">Rui Kamishiro</option>
+          </optgroup>
+          <optgroup label="Nightcord at 25:00">
+            <option value="kanade">Kanade Yoisaki</option><option value="mafuyu">Mafuyu Asahina</option><option value="ena">Ena Shinonome</option><option value="mizuki">Mizuki Akiyama</option>
+          </optgroup>
+        </select>
+        <div class="character-card" id="character-card" aria-live="polite">
+          <div class="avatar" id="avatar">🎤</div>
+          <div><strong id="character-name">Hatsune Miku</strong><span id="character-group">Virtual Singer</span></div>
+        </div>
+        <div class="privacy-note"><span aria-hidden="true">🔒</span><p>This demo keeps your chat in this page. Don’t share your real name, address, school, or other private info online.</p></div>
+      </aside>
+
+      <section class="chat-panel" aria-label="Chat messages">
+        <div class="chat-heading"><div><p class="eyebrow">A LITTLE CHAT</p><h2 id="chat-title">Chat with Miku</h2></div><button id="clear-chat" class="clear-button" type="button">New chat</button></div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions">
+          <div class="welcome-card" id="welcome-card"><div class="welcome-star">✦</div><h3>A new SEKAI adventure!</h3><p>Say hello, talk about music, or tell your character what kind of song you like.</p><div class="suggestions"><button type="button" data-prompt="Hi! What music do you like?">Ask about music</button><button type="button" data-prompt="Can you cheer me up?">Ask for encouragement</button></div></div>
+        </div>
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="message-input">Your message</label>
+          <input id="message-input" maxlength="300" autocomplete="off" placeholder="Write a message…" required>
+          <button type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button>
+        </form>
+        <p class="demo-disclaimer">Fan-made demo. Replies are simple computer-generated patterns—not a real AI or official character dialogue.</p>
+      </section>
+    </section>
+    <footer>Made for fun by a fan <span aria-hidden="true">✦</span></footer>
+  </main>
+</body>
+</html>
